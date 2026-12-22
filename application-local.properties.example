@@ -1,0 +1,7 @@
+# ---------------------------------------------------------------------------
+# 範本檔（可入版控，不含真實密碼）
+# 使用方式：複製到 resources 目錄並填入實際密碼，即可啟動與跑測試
+#   cp application-local.properties.example src/main/resources/application-local.properties
+# 複製出來的 application-local.properties 已由 .gitignore 排除。
+# ---------------------------------------------------------------------------
+spring.datasource.password=請填入 wallet_user 的密碼

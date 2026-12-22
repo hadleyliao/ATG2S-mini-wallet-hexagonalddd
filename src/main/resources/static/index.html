@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini Wallet Hexagonal+DDD — 測試控制台</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>
+        Mini Wallet Hexagonal+DDD 測試控制台
+        <span class="badge">專案 A 驗證用</span>
+      </h1>
+      <div class="base-url-box">
+        <label for="baseUrl">API Base URL</label>
+        <input id="baseUrl" type="text" value="http://localhost:8080" />
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- 1. 建立錢包 -->
+      <section class="card">
+        <div>
+          <h2>1. 建立錢包 (POST /api/wallets)</h2>
+          <div class="field">
+            <label for="createWalletId">錢包編號 (walletId)</label>
+            <input id="createWalletId" type="text" placeholder="請輸入您的錢包編號 (walletId)" />
+          </div>
+          <div class="field">
+            <label for="createCurrency">幣別 (currency)</label>
+            <input id="createCurrency" type="text" placeholder="請輸入幣別，例如：TWD" />
+          </div>
+          <div class="field">
+            <label for="createBalance">初始餘額 (initialBalance)</label>
+            <input id="createBalance" type="number" step="0.01" placeholder="請輸入金額，例如：1000" />
+          </div>
+        </div>
+        <button id="btnCreateWallet" class="btn-primary" type="button">建立錢包</button>
+      </section>
+
+      <!-- 2. 扣款 / 入帳 -->
+      <section class="card">
+        <div>
+          <h2>2. 扣款 / 入帳操作</h2>
+          <div class="field">
+            <label for="txWalletId">錢包編號 (walletId)</label>
+            <input id="txWalletId" type="text" placeholder="請輸入您的錢包編號 (walletId)" />
+          </div>
+          <div class="field">
+            <label for="txCurrency">幣別 (currency)</label>
+            <input id="txCurrency" type="text" placeholder="請輸入幣別，例如：TWD" />
+          </div>
+          <div class="field">
+            <label for="txAmount">金額 (amount)</label>
+            <input id="txAmount" type="number" step="0.01" placeholder="請輸入金額，例如：1000" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button id="btnDebit" class="btn-danger" type="button">扣款 (debit)</button>
+          <button id="btnCredit" class="btn-success" type="button">入帳 (credit)</button>
+        </div>
+      </section>
+
+      <!-- 3. 查詢 / 凍結 -->
+      <section class="card">
+        <div>
+          <h2>3. 查詢狀態 / 凍結錢包</h2>
+          <div class="field">
+            <label for="actionWalletId">錢包編號 (walletId)</label>
+            <input id="actionWalletId" type="text" placeholder="請輸入您的錢包編號 (walletId)" />
+          </div>
+          <p class="note">
+            提示：凍結後再試著扣款或入帳，可直接在下方查看後端回傳的 <code>400 Bad Request</code> 錯誤訊息。
+          </p>
+        </div>
+        <div class="btn-row">
+          <button id="btnGetWallet" class="btn-secondary" type="button">查詢 (GET)</button>
+          <button id="btnFreezeWallet" class="btn-warn" type="button">凍結 (freeze)</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="response-panel">
+      <div class="response-header">
+        <div>
+          <strong>最近一次 API 回應</strong>
+          <span id="requestMeta" class="note" style="margin-left: 8px;">尚未送出請求</span>
+        </div>
+        <span id="statusBadge" class="status-pill">等待請求</span>
+      </div>
+      <pre id="responseBox">// 這裡會顯示後端回傳的 JSON 結果或錯誤訊息</pre>
+    </section>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -140,6 +140,12 @@ button {
   transition: background 0.15s ease, opacity 0.15s ease;
 }
 
+/* 請求進行中：停用按鈕並讓使用者看得出來，避免連點重複送出。 */
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
 .btn-primary {
   background: var(--accent);
   color: #062033;

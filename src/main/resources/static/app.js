@@ -32,48 +32,96 @@ async function callApi(method, path, body = null) {
       // 保留純文字
     }
     renderResponse(method, path, res.status, parsed);
+    return res.ok;
   } catch (err) {
     renderResponse(method, path, "ERR", {
       error: "無法連線至後端 API，請確認 Spring Boot 是否已啟動（預設 http://localhost:8080）",
       detail: err.message
     });
+    return false;
   }
 }
 
-function createWallet() {
+/**
+ * 清空指定欄位。
+ * 只在請求成功（2xx）後呼叫：欄位變空＝「已送出且成功」的明確信號，
+ * 使用者不必猜自己有沒有按到按鈕，也就不會重複送出。
+ * 失敗時刻意保留原本填的值，方便修正後重送。
+ * 僅用於會改變資料的操作（建立、扣款、入帳、凍結）；唯讀的查詢不清。
+ */
+function clearFields(...ids) {
+  ids.forEach((id) => {
+    document.getElementById(id).value = "";
+  });
+}
+
+/**
+ * 請求進行中停用按鈕，結束後恢復。
+ * 清空欄位只能避免「以為沒送出」，擋不住連點兩下——
+ * 第二下會在第一個請求還在飛的時候就發出，那時欄位都還沒清。
+ */
+async function withBusy(button, task) {
+  button.disabled = true;
+  try {
+    return await task();
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function createWallet(button) {
   const payload = {
     walletId: document.getElementById("createWalletId").value.trim(),
     currency: document.getElementById("createCurrency").value.trim(),
     initialBalance: Number(document.getElementById("createBalance").value)
   };
-  callApi("POST", "/api/wallets", payload);
+  const ok = await withBusy(button, () => callApi("POST", "/api/wallets", payload));
+  if (ok) {
+    clearFields("createWalletId", "createCurrency", "createBalance");
+  }
 }
 
-function sendTx(action) {
+async function sendTx(button, action) {
   const walletId = encodeURIComponent(document.getElementById("txWalletId").value.trim());
   const payload = {
     currency: document.getElementById("txCurrency").value.trim(),
     amount: Number(document.getElementById("txAmount").value)
   };
-  callApi("POST", `/api/wallets/${walletId}/${action}`, payload);
+  const ok = await withBusy(button, () => callApi("POST", `/api/wallets/${walletId}/${action}`, payload));
+  if (ok) {
+    clearFields("txWalletId", "txCurrency", "txAmount");
+  }
 }
 
-function getWallet() {
+/**
+ * 查詢是唯讀的，**成功後刻意不清空欄位**：
+ * 重複查詢無害，而且「查詢 → 看狀態 → 凍結」是常見流程，
+ * 清掉編號會讓使用者得重打一次。清空只用在會改變資料的操作上。
+ */
+async function getWallet(button) {
   const walletId = encodeURIComponent(document.getElementById("actionWalletId").value.trim());
-  callApi("GET", `/api/wallets/${walletId}`);
+  await withBusy(button, () => callApi("GET", `/api/wallets/${walletId}`));
 }
 
-function freezeWallet() {
+async function freezeWallet(button) {
   const walletId = encodeURIComponent(document.getElementById("actionWalletId").value.trim());
-  callApi("POST", `/api/wallets/${walletId}/freeze`);
+  const ok = await withBusy(button, () => callApi("POST", `/api/wallets/${walletId}/freeze`));
+  if (ok) {
+    clearFields("actionWalletId");
+  }
 }
 
 function bindEvents() {
-  document.getElementById("btnCreateWallet").addEventListener("click", createWallet);
-  document.getElementById("btnDebit").addEventListener("click", () => sendTx("debit"));
-  document.getElementById("btnCredit").addEventListener("click", () => sendTx("credit"));
-  document.getElementById("btnGetWallet").addEventListener("click", getWallet);
-  document.getElementById("btnFreezeWallet").addEventListener("click", freezeWallet);
+  const bind = (id, handler) => {
+    const button = document.getElementById(id);
+    button.addEventListener("click", () => handler(button));
+  };
+
+  bind("btnCreateWallet", createWallet);
+  bind("btnDebit", (button) => sendTx(button, "debit"));
+  bind("btnCredit", (button) => sendTx(button, "credit"));
+  bind("btnGetWallet", getWallet);
+  bind("btnFreezeWallet", freezeWallet);
 }
 
 document.addEventListener("DOMContentLoaded", bindEvents);

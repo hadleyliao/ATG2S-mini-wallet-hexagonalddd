@@ -37,3 +37,6 @@ application-local.properties
 
 ### 本機開發流程指引（不屬專案交付物，留在本機）###
 CLAUDE_WORKFLOW.md
+
+### Windows 資料夾設定檔 ###
+desktop.ini
